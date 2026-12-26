@@ -1,0 +1,25 @@
+# Git hooks, run by pre-commit (https://pre-commit.com). Install them once in a clone:
+#
+#   pre-commit install
+#
+# They check each commit against the style of the Linux kernel, and that its message names the AI
+# model that helped to write it. For a commit made without one: SKIP=ai-coauthor git commit.
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/alexios-angel/kernel-style-hooks
+    rev: v1.0.0
+    hooks:
+      - id: kernel-commit-msg
+      - id: kernel-code-style
+  - repo: https://github.com/alexios-angel/ai-coauthor-hook
+    rev: v1.0.0
+    hooks:
+      - id: ai-coauthor
+  - repo: local
+    hooks:
+      - id: projects
+        name: files in Projects are built and hide the right things
+        entry: Projects/test_compose.py
+        language: system
+        pass_filenames: false
+        files: \.gitignore$|^Projects/
