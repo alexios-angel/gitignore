@@ -17,8 +17,8 @@ source code that a template would hide, such as `src/lib/`.
 Put one in a project:
 
 ```sh
-gh api -H 'Accept: application/vnd.github.raw' \
-  repos/alexios-angel/gitignore/contents/Projects/Python.gitignore > .gitignore
+gh repo clone alexios-angel/gitignore /tmp/gitignore -- --depth 1
+cp /tmp/gitignore/Projects/Python.gitignore .gitignore
 ```
 
 Take in GitHub's changes, and build the files again:
