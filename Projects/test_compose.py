@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from compose import HERE, RECIPES, compose
+from compose import HERE, OUTPUTS, RECIPES, compose
 
 SHARED = [
     ".gitignore", ".gitmodules", ".github/workflows/ci.yml", ".pre-commit-config.yaml",
@@ -45,14 +45,22 @@ def test_git_hides_what_is_made_and_shares_what_is_written(project: str, tmp_pat
     asked = "\0".join(SHARED + hidden)
     # The person's own ignore file must not answer for this one.
     command = ["git", "-c", "core.excludesFile=/dev/null", "check-ignore", "-z", "--stdin"]
-    answer = subprocess.run(command, cwd=tmp_path, input=asked.encode(), stdout=subprocess.PIPE)
+    answer = subprocess.run(
+        command, cwd=tmp_path, input=asked.encode(), stdout=subprocess.PIPE, check=False
+    )
     ignored = set(answer.stdout.decode().split("\0")) - {""}
     assert ignored == set(hidden)
 
 
-@pytest.mark.parametrize("project", RECIPES)
-def test_committed_file_is_up_to_date(project: str) -> None:
-    assert (HERE / f"{project}.gitignore").read_bytes() == compose(project)
+@pytest.mark.parametrize("path", OUTPUTS, ids=lambda path: path.name)
+def test_committed_file_is_up_to_date(path: Path) -> None:
+    assert path.read_bytes() == compose(OUTPUTS[path])
+
+
+def test_this_repository_ignores_none_of_its_own_files() -> None:
+    command = ["git", "ls-files", "--cached", "--ignored", "--exclude-standard"]
+    answer = subprocess.run(command, cwd=HERE.parent, check=True, stdout=subprocess.PIPE)
+    assert answer.stdout == b""
 
 
 if __name__ == "__main__":

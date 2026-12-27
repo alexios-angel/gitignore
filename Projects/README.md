@@ -27,3 +27,5 @@ Take in GitHub's changes, and build the files again:
 git fetch upstream && git merge upstream/main
 Projects/compose.py && Projects/test_compose.py
 ```
+
+The `.gitignore` at the root of this repository is the Python one, and is built with the others.
